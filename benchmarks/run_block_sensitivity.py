@@ -169,7 +169,7 @@ def variance_split(per_seed):
 
 
 def _scenario(med):
-    """M1'in üç senaryosu — hangisinin geçerli olduğu ÖNCEDEN tanımlıdır (docs/M_GOREV_PROMPT.md)."""
+    """M1'in üç senaryosu — hangisinin geçerli olduğu ÖNCEDEN tanımlıdır (M1 ön-kayıt protokolü)."""
     if med >= HI:
         return (1, "ARENA ÇÖZEMİYOR — uçurum GENEL. ±0.05 mertebesindeki farklar bu "
                    "arenada ölçülemez; ilgili karar satırları ASKIYA alınır.")

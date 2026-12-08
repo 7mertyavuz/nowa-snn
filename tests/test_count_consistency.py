@@ -41,8 +41,7 @@ _KATALOG = os.path.join(_ROOT, "docs", "METODOLOJI_KATALOG.md")
 
 _MUAF = ("docs/RETRACTIONS.json", "tests/")
 
-# Prompt dosyaları muaf: turun görev tanımı hatanın ESKİ hâlini alıntılamak
-# zorundadır (T_GOREV_PROMPT.md tam olarak 7/8/12/14 tablosunu içeriyor).
+# Test ve kanonik defter dosyaları kendi iç örnekleri nedeniyle muaftır.
 _MUAF_DESEN = re.compile(r"^$")
 
 _TR_KATLA = str.maketrans({"İ": "i", "I": "i", "ı": "i", "’": "'", "‘": "'"})

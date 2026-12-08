@@ -18,7 +18,7 @@ pip install -r requirements.txt
 export PYTHONIOENCODING=utf-8            # PowerShell: $env:PYTHONIOENCODING="utf-8"
 
 # CI kapılarının tamamı — herhangi bir sayıyı tartışmadan ÖNCE bunlar yeşil olmalı
-python -m compileall -q benchmarks demos hw research tests tubitak .
+python -W error::SyntaxWarning -m compileall -q benchmarks demos docs tests .
 ruff check .
 python -m pytest tests/ -q                      # 157 test
 python nowa_env.py                              # env köprüsü self-test
