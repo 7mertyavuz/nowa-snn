@@ -1,0 +1,565 @@
+{
+  "_aciklama": [
+    "GERİ ÇEKME KAYDI — tests/test_retraction_residue.py bu dosyayı okur.",
+    "",
+    "Neden var: bu depoda aynı hata üç kez tekrarladı — bir iddia geri çekildi,",
+    "docs/EVIDENCE.md düzeltildi, ama eski hâli BAŞKA dokümanlarda etiketsiz kaldı",
+    "(K2: 3 dosya, M3 takip: 4 dosya, M sonrası: 3 dosya). engineering methodology contract dürüstlük",
+    "sözleşmesi 'tüm dokümanlarda ara' diyor ama bunu hiçbir şey ZORLAMIYORDU.",
+    "",
+    "Nasıl çalışır: her kayıt için tüm git-izlenen *.md dosyaları taranır. Bir",
+    "'yasak_desen' bulunduğunda, o desenin BAĞLAMINDA (tablo satırındaysa yalnız o",
+    "HÜCRE, değilse ±'baglam_satiri' satır) izinli işaretlerden biri yoksa test FAIL",
+    "eder. Yani iddiayı silmek gerekmez — ~~üstü çizili~~ bırakıp düzeltmeyi yanına",
+    "yazmak yeterlidir (dürüstlük sözleşmesi md. 1).",
+    "",
+    "Yeni kayıt eklerken: yasak_desen ile izinli_baglam KESİŞMEMELİ. Kesişirse kapı",
+    "kendi kendini geçirir (J1b tuzağı: kimliğe eşit permütasyon vacuous kontrol",
+    "üretir). tests/test_retraction_residue.py bunu ayrıca assert eder.",
+    "",
+    "Eşleştirme normalize edilmiş metinde yapılır: `*`, `~`, backtick ve `\\`",
+    "atılır, boşluklar tek boşluğa indirilir (desen SATIR SONUNU aşabilir), İ/I/ı",
+    "→ i katlanır ve küçük harfe indirilir. Yani '**BPTT'siz** ssm2' ile",
+    "'bptt'siz\\nssm2' aynı şekilde yakalanır.",
+    "",
+    "yasak_desenler = düz alt-dize (normalize edilmiş metinde aranır).",
+    "yasak_regex    = Python regex (aynı normalize metinde). Hücre sınırını aşmamak",
+    "                 için boşluk yerine [^|] sınıfı kullan.",
+    "",
+    "T1 (2026-07-29): bu dosya artık AYNI ZAMANDA sayım defteridir — bkz.",
+    "_sayim_sozlesmesi. Doküman sayıları elle yazılmaz, buradan TÜRETİLİR;",
+    "kapı tests/test_count_consistency.py."
+  ],
+  "_sayim_sozlesmesi": {
+    "_neden": [
+      "T1 (2026-07-29): depoda ALTI farklı sayı dolaşıyordu ve biri makalenin",
+      "başlığındaydı — RETRACTIONS.json 7, PREPRINT_DRAFT tablosu 8, CHANGELOG:38",
+      "'dokuz geri çekme', YOL_HARITASI:253 çalışma başlığı 'Nine Retractions',",
+      "REPRODUCE_ALL §3 tablosu 13 satır, METODOLOJI_KATALOG + makale başlığı 14.",
+      "Sebep sayma hatası değil TERİM KARIŞIKLIĞIydı: üç ayrı şey tek kelimeyle",
+      "('geri çekme') sayılıyordu. Sayma disiplini üzerine yazılmış bir makalede",
+      "hakemin bu dosyayı açıp farklı bir sayı bulması makaleyi bitirir."
+    ],
+    "terimler": {
+      "geri_cekme": "Dokümana girmiş bir sayı/iddia YANLIŞTI ve geri alındı. Yerine geçen sayı EVIDENCE.md'de. Kanonik kaynak: bu dosya (kategori = geri_cekme).",
+      "daraltma": "İddia AYAKTA ama küçüldü / koşullandı (arena, protokol, takvim, konfigürasyon). Kanonik kaynak: bu dosya (kategori = daraltma).",
+      "vaka": "METODOLOJI_KATALOG.md'deki hata-SINIFI kaydı. Geri çekmeye yol açmamış olabilir — §7 (ölçüm çözünürlüğü) ve §11 (kalıntı kapısı) süreç bulgusudur, §14'ün ise SONUCU ayakta kaldı, yalnız gerekçesi düzeltildi. Kanonik kaynak: METODOLOJI_KATALOG.md '## N ·' başlıkları."
+    },
+    "dahil_etme_olcutu": [
+      "Bir kayıt bu deftere girer ANCAK VE ANCAK:",
+      "(a) iddia commitlenmiş bir dokümanda ÖNERME olarak yer aldıysa (taslak not değil),",
+      "(b) bu depodaki sonraki bir ÖLÇÜM doğruluk statüsünü değiştirdiyse,",
+      "(c) değişiklik EVIDENCE.md'de yerine geçen sayıyla belgeliyse.",
+      "⚠ Vaka bu ölçütü kullanmaz: bir hata sınıfı hiçbir iddiayı düşürmeden de",
+      "kataloğa girebilir. Bu yüzden vaka sayısı ≠ geri çekme sayısı ve ikisi",
+      "birbirinden TÜRETİLEMEZ."
+    ],
+    "sayma_kurali": [
+      "geri çekme sayısı = kategori 'geri_cekme' olan ve 'ayni_iddia' alanı OLMAYAN kayıt sayısı",
+      "daraltma sayısı   = kategori 'daraltma' olan ve 'ayni_iddia' alanı OLMAYAN kayıt sayısı",
+      "vaka sayısı       = METODOLOJI_KATALOG.md'deki '## N ·' başlık sayısı",
+      "⚠ 'ayni_iddia': AYNI iddianın başka bir söylenişi için ayrı bir kalıntı-tarama",
+      "kaydı gerekebilir (farklı desen ailesi). O kayıt taramaya girer ama SAYIMA",
+      "girmez — yoksa bir iddianın çok söylenişi sayıyı şişirir."
+    ],
+    "kalinti_taramasi_kapsami": [
+      "⚠ ÖLÇÜLMÜŞ KÖR NOKTA: her defter kaydının kalıntı deseni YOK. 'kalinti_taramasi'",
+      "false olan kayıtlar yalnız SAYIM içindir; o iddianın etiketsiz kalıntısını hiçbir",
+      "kapı taramaz. T1'de defter 7 → 17 kayda çıkarıldı ama tarama kapsamı 7 kayıtta",
+      "kaldı; desen yazmak her iddia için ayrı bir yanlış-pozitif taraması gerektiriyor",
+      "(R5 dersi: desen listesi kadar geniştir). Kapsamı genişletmek AÇIK İŞTİR ve",
+      "YOL_HARITASI'na yazıldı — burada 'yapıldı' diye okunmasın."
+    ]
+  },
+  "genel_izinli_baglam": [
+    "~~",
+    "geri çekil",
+    "geri çekme",
+    "geri çekti",
+    "düzeltildi",
+    "düzeltmesi",
+    "düzeltme:",
+    "yanlıştı",
+    "yanlış",
+    "kapsam daraltması",
+    "correction",
+    "was wrong"
+  ],
+  "muaf_dosyalar": [
+    "docs/RETRACTIONS.json",
+    "tests/*"
+  ],
+  "kayitlar": [
+    {
+      "id": "ssm2-bptt-free",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "tur": "K2",
+      "geri_cekildi": "2026-07-27",
+      "commit": "dccb02f",
+      "kacan_dosya": 3,
+      "iddia": "ssm2 tabanı 'BPTT'siz' / 'yerel taban' diye tanıtılıyordu",
+      "dogru_ifade": "ssm2 tam-dizi ters-mod gradyan kullanır (diagonal-lineer KESİN adjoint, O(log T) paralel-tarama, ama online değil). Gerçekten BPTT'siz yol eprop.py'dir ve SHD'de 0.30'da tavan yapar.",
+      "kaynak": "docs/locality_claim.md",
+      "baglam_satiri": 3,
+      "yasak_desenler": [
+        "bptt'siz ssm2",
+        "bptt-free ssm2",
+        "ssm2 (yerel taban)",
+        "ssm2 (bptt'siz)",
+        "bptt'siz (associative-scan",
+        "bptt-free (associative-scan",
+        "bptt'siz + yerel kalarak",
+        "bptt'siz taban",
+        "local, bptt-free base",
+        "bptt-free base learner"
+      ],
+      "yasak_regex": [
+        "ssm2[^|]{0,25}yerel taban",
+        "yerel[- ]taban[^|]{0,25}ssm2"
+      ],
+      "izinli_baglam": [
+        "k2",
+        "adjoint",
+        "tam-dizi",
+        "ters-mod",
+        "full-sequence",
+        "reverse-mode",
+        "yalniz e-prop",
+        "yalnız e-prop",
+        "e-prop path only",
+        "uygulanmaz"
+      ]
+    },
+    {
+      "id": "senaryo1-kesinlesti",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "tur": "M3 takip",
+      "geri_cekildi": "2026-07-27",
+      "commit": "a2ac1a6",
+      "kacan_dosya": 4,
+      "iddia": "L3 (n=12) tahsis kalitesi null'u ile 'Senaryo 1 KESİNLEŞTİ' deniyordu",
+      "dogru_ifade": "Senaryo ataması PROTOKOLE BAĞLI: tek-noktalı veride Senaryo 1, blok-ortalamalı veride Senaryo 2 (+0.023 CI [+0.004,+0.042]). İkisi de p > 0.05 ve LOO'da çeviriyor → kesinleştirilemez.",
+      "kaynak": "docs/EVIDENCE.md §C3 (M2)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [
+        "senaryo 1 kesinleşti",
+        "scenario 1 confirmed"
+      ],
+      "yasak_regex": [
+        "scenario 1[^|]{0,60}(confirmed|holds|stands)"
+      ],
+      "_ingilizce_notu": "İngilizce desenler O turunda eklendi. Kapı Türkçe-only yazılmıştı ve technical overview docs:332'deki '✅ Scenario 1 confirmed (null)' kalıntısını KAÇIRIYORDU — depoda İngilizce doküman var (whitepaper, one_pager). Elle tarama dördüncü kez eksik kaldı; bu sefer kapının KENDİ dil kapsamı eksikti.",
+      "izinli_baglam": [
+        "yumuşat",
+        "protokole bağlı",
+        "kesinleştirilemez",
+        "m2:",
+        "m2 (",
+        "m2 düzelt",
+        "m2 güncelleme",
+        "protocol-dependent",
+        "cannot be confirmed",
+        "depends on the protocol"
+      ]
+    },
+    {
+      "id": "senaryo1-korunuyor",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "ayni_iddia": "senaryo1-kesinlesti",
+      "_ayni_iddia_notu": "Aynı M2 bulgusunun ikinci söylenişi ('korunuyor' ≠ 'kesinleşti' ama aynı iddia: tahsis kalitesi senaryosu sabitlenebilir). Ayrı desen ailesi gerektirdiği için ayrı KAYIT, ama SAYIMDA tek iddia.",
+      "tur": "M sonrası",
+      "geri_cekildi": "2026-07-27",
+      "commit": "ff43bfc",
+      "kacan_dosya": 3,
+      "iddia": "K1a tablolarında tahsis kalitesi null'u '✅ Senaryo 1 korunuyor' diye okunuyordu",
+      "dogru_ifade": "Aynı gerekçe: senaryo ataması protokole bağlı, 'korunuyor' diye kesinleştirilemez. Bu turun tek protokol-bağımsız sonucu ARAMA MALİYETİ satırıdır.",
+      "kaynak": "docs/EVIDENCE.md §C3 (M2)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [
+        "senaryo 1[^|]{0,60}korunuyor",
+        "senaryo 1[^|]{0,60}(sağlam|ayakta)"
+      ],
+      "_boşluk_notu": "Boşluk {0,20} → {0,60}: ilk sürüm docs/EVIDENCE.md:805'teki 'J1 Senaryo 1 ve K1a'nın arama-maliyeti atfı ayakta' geçişini 32 karakterlik araya takılıp KAÇIRIYORDU. Tüm kayıtların boşlukları 60'a çıkarılıp depo yeniden tarandı: bu satır dışında yeni bulgu ÇIKMADI, yani genişletme yanlış-pozitif üretmiyor.",
+      "izinli_baglam": [
+        "yumuşat",
+        "protokole bağlı",
+        "kesinleştirilemez",
+        "m2:",
+        "m2 (",
+        "m2 düzelt",
+        "m2 güncelleme"
+      ]
+    },
+    {
+      "id": "self-sizing-olculebilir-katki-yok",
+      "kategori": "daraltma",
+      "_kategori_gerekcesi": "İddia SİLİNMEDİ, KOŞULLANDI: baseline takvimde (GROW_PASSES=3) hâlâ doğru (−0.043 null), yalnız s4_pass1 takviminde tersine dönüyor. 'Yanlıştı' değil 'takvime bağlıymış' → daraltma.",
+      "kalinti_taramasi": true,
+      "tur": "O2c",
+      "geri_cekildi": "2026-07-28",
+      "commit": "O3",
+      "kacan_dosya": 0,
+      "iddia": "'Runtime nörogenez / self-sizing'in ölçülebilir doğruluk katkısı YOK' — koşulsuz, konfigürasyondan bağımsız bir ifade olarak yazılıyordu (docs/NOWA_VS_MAMBA.md, companion project summary, YOL_HARITASI)",
+      "dogru_ifade": "İfade ARAMA TAKVİMİNE BAĞLIdır. Baseline takvimde (GROW_PASSES=3) doğru: adaptive − fixed_large = −0.043 null. Ama s4_pass1 takviminde (GROW_PASSES=1, arama payı %69,8 → %17,0) TERSİNE DÖNÜYOR: adaptive − fixed_large = +0.040 CI [+0.019,+0.059] p=0.0016, 20/24 tohum, LOO temiz (n=24: keşif 0–11 + BAĞIMSIZ TOHUMLARDA doğrulama 12–23; ⚠ P3: 'ön-kayıtlı' denemez — hipotez dosyası sonuçlarla aynı commit'te f374b68), üstelik ~yarısı kadar etkin nöronla (166 vs 320). ⚠ Buna rağmen 'talep-güdümlü EŞLEŞME değer üretiyor' HÂLÂ denemez: karıştırma kontrolü null (−0.011, n=12). Ve 'adaptive kendi bulduğu mimariyi geçiyor' da denemez (adaptive − fixed_discovered = +0.029, p=0.119, 14/24, LOO çeviriyor).",
+      "kaynak": "docs/EVIDENCE.md §C3 (O2/O2b/O2c)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [
+        "ölçülebilir doğruluk katkısı yok",
+        "ölçülebilir ayrı katkı yok",
+        "no measurable accuracy contribution"
+      ],
+      "yasak_regex": [],
+      "_kapsam_notu": "'grow-freeze' izinli bağlamdadır çünkü AYNI cümle kalıbı BAŞKA bir iddia için de kullanılıyor (YOL_HARITASI: 'grow-freeze'in bu arenada ölçülebilir doğruluk katkısı yok' — H3 izolasyon bulgusu, bu geri çekmeyle ilgisiz). Desen tablo HÜCRESİNİ aşamadığı için (|) yakınlık regex'i kuramıyoruz; kapsam bu şekilde daraltıldı.",
+      "_maskeleme_notu": "⚠ N1 sınırı bu kayıtta CANLI olarak tekrarladı: docs/NOWA_VS_MAMBA.md:120 ve companion project summary:52'de iddia, İÇİNDE BAŞKA bir geri-çekme etiketi (~~) bulunan tek bir tablo hücresine sıkışmış durumda → genel izinli bağlam kapıyı MASKELEDİ ve kalıntıyı ELLE bulmak gerekti. Çok-iddialı tablo hücreleri bu kapının kör noktasıdır.",
+      "izinli_baglam": [
+        "o2c",
+        "arama takvimine bağlı",
+        "konfigürasyona bağlı",
+        "s4_pass1",
+        "schedule-dependent",
+        "depends on the search schedule",
+        "grow-freeze"
+      ]
+    },
+    {
+      "id": "arama-payi-dusunce-dogrudan-kapanir",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "tur": "O2",
+      "geri_cekildi": "2026-07-28",
+      "commit": "dcf57da",
+      "kacan_dosya": 0,
+      "iddia": "'Arama payı (%69,8) düşerse J1'in arama-maliyeti boşluğu DOĞRUDAN kapanır' — yani arama payı ile boşluk arasında tek-yönlü bir dozaj-yanıt varsayılıyordu (docs/YOL_HARITASI.md, J2 bölümü)",
+      "dogru_ifade": "O2 beş arama takvimini 12 tohumda ölçtü: arama payı %69,8 → %2,6 arasında gezerken boşluk −0.075 / −0.051 / −0.020 / −0.113 / −0.036 / +0.024 çıktı — MONOTON DEĞİL. Arama payını düşürmek boşluğu TEK BAŞINA kapatmıyor; hangi mimarinin bulunduğu baskın. s3_warm arama payını %10,6'ya indirdiği hâlde boşluğu BÜYÜTTÜ (−0.113). Boşluk yalnız s4_pass1'de kapandı (+0.024 null) ve O2b kontrolü bunun 'küçük ağ'dan değil arama payından geldiğini gösterdi (eşleşmiş Δ=+0.068).",
+      "kaynak": "docs/EVIDENCE.md §C3 (O2/O2b)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [
+        "doğrudan kapanır"
+      ],
+      "yasak_regex": [
+        "arama pay[^|]{0,80}(doğrudan|otomatik) kapan"
+      ],
+      "izinli_baglam": [
+        "o2",
+        "dozaj-yanıt",
+        "monoton değil",
+        "tek başına kapatmıyor"
+      ]
+    },
+    {
+      "id": "tahsis-kalitesi-loo-dayanikli",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "ayni_iddia": "senaryo1-kesinlesti",
+      "_ayni_iddia_notu": "Aynı M2 bulgusunun üçüncü söylenişi — nitelenmemiş '+0.030 null, LOO-dayanıklı'. Ayrı KAYIT (farklı desen), SAYIMDA tek iddia.",
+      "tur": "M sonrası",
+      "geri_cekildi": "2026-07-27",
+      "commit": "ff43bfc",
+      "kacan_dosya": 3,
+      "iddia": "'tahsis kalitesi +0.030 (null, LOO-dayanıklı)' niteliksiz yazılıyordu",
+      "dogru_ifade": "Bu statü YALNIZ tek-noktalı protokolde geçerli; blok-ortalamalı protokolde +0.023 CI [+0.004,+0.042] ile 0-dışına dönüyor (p=0.064, 1/12 LOO çeviriyor).",
+      "kaynak": "engineering methodology contract tuzak 11 (M2 güncellemesi)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [
+        "tahsis kalitesi[^|]{0,30}\\+0\\.030[^|]{0,40}loo-dayanıklı",
+        "loo-dayanıklı[^|]{0,30}\\+0\\.030"
+      ],
+      "izinli_baglam": [
+        "protokole bağlı",
+        "kesinleştirilemez",
+        "blok-ortalamalı",
+        "m2:",
+        "m2 (",
+        "m2 düzelt",
+        "m2 güncelleme"
+      ]
+    },
+    {
+      "id": "self-sizing-arama-karari-deger-uretiyor",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "tur": "P2",
+      "geri_cekildi": "2026-07-28",
+      "commit": "a2ceb2f",
+      "kacan_dosya": 0,
+      "iddia": "'Self-sizing kapasiteyi hiperparametre olmaktan çıkarır / doğru boyutu veriden bulur' — yani ÇALIŞMA-ZAMANI arama KARARININ değer ürettiği ima ediliyordu (README.md, summary brief, companion project summary, docs/YOL_HARITASI.md, docs/external audit notes)",
+      "dogru_ifade": "Ölçüldü (P2, 2026-07-28, 12 tohum, ön-kayıtlı — ön-kayıt bc865e9, sonuç a2ceb2f): kapasiteyi veriden KARAR ALMADAN sabit bir kör takvimle artırmak, karar veren aramayla ölçülemez farkta sonuç veriyor. Δ(adaptive s4 − s5_blind_fixed) = +0.005 CI [−0.038, +0.052] null, p=0.9097, 6/12 tohum, LOO-dayanıklı. Ayrıca arama KARARI bedavadır: karar okuması learn=False olduğu için kör takvime s4'ün bulduğu kapasite verilince koşum s4'ü 12/12 tohumda BİREBİR üretti. Ayakta kalan iddia: KADEMELİ BÜYÜTME + AKTİVİTEYE BAĞLI BUDAMA. ⚠ Ne demek değil: sabit takvimin KENDİSİ bir aramadan türetildi (12 bağımsız tohum, ÇEVRİMDIŞI, bir kez) — reddedilen şey çalışma-zamanı kararının değeri, 'kapasite seçimi önemsiz' değil.",
+      "kaynak": "docs/EVIDENCE.md §C3 (P2) + engineering methodology contract tuzak 13",
+      "baglam_satiri": 3,
+      "_dil_ve_ifade_notu": "⚠ R5 (2026-07-28): ilk desen listesi DAR yazılmıştı ve depoda ÜÇ canlı kalıntı kaçırdı — docs/EVIDENCE.md:1915 ('hiperparametre ortadan kaldırma'), docs/PREPRINT_DRAFT.md:95 ('hyperparameter elimination', İNGİLİZCE) ve companion project summary:60-62 ('gereken kapasitenin veriden bulunması'). Üçü de AYNI iddianın başka söylenişiydi. Ders (senaryo1-kesinlesti kaydının '_ingilizce_notu' ile aynı sınıf): bir iddianın yasak desenini yazarken, o iddianın depoda geçen TÜM SÖYLENİŞLERİNİ grep'le topla — kapı desen listesi kadar geniştir. Genişletme sonrası depo yeniden tarandı: bu üçü dışında yeni bulgu ÇIKMADI (yanlış-pozitif üretmiyor). ⚠ Kasten DIŞARIDA bırakılan: docs/DONANIM_KAPASITE.md'deki 'kapatma EŞİĞİNİN veriden bulunması' — o apoptoz eşiğidir, büyüme kararı değil; P2 onu sınamadı.",
+      "yasak_desenler": [
+        "kapasiteyi bir hiperparametre olmaktan çıkar",
+        "kapasiteyi hiperparametre olmaktan çıkar",
+        "onu veriden bulur",
+        "self-sizing doğru cevabı kendi buluyor",
+        "hiperparametre ortadan kaldırma",
+        "hyperparameter elimination",
+        "eliminating a hyperparameter",
+        "gereken kapasitenin veriden bulunması",
+        "kapasitenin veriden bulunması"
+      ],
+      "yasak_regex": [
+        "kapasiteyi[^|]{0,40}veriden bul",
+        "doğru kapasiteyi[^|]{0,30}önceden bilmeden bul"
+      ],
+      "izinli_baglam": [
+        "p2",
+        "kör takvim",
+        "blind schedule",
+        "s5_blind",
+        "çalışma-zamanı kararı",
+        "runtime decision",
+        "çevrimdışı",
+        "offline"
+      ]
+    },
+    {
+      "id": "c3-kapasite-hicbir-butcede-yakalayamiyor",
+      "_bolum_basi": "↓ T1 (2026-07-29) — SAYIM için deftere taşınan kayıtlar. Bunlar zaten geri çekilmişti ve EVIDENCE.md / REPRODUCE_ALL.md'de belgeliydi, ama makine-okunur kayıtta YOKTU; sayının 7 ile 14 arasında gezinmesinin sebebi buydu. ⚠ Hepsinde 'kalinti_taramasi': false → yalnız SAYIM kaydı, kalıntı deseni yazılmadı (bkz. _sayim_sozlesmesi.kalinti_taramasi_kapsami).",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "Desen '0.95 / hiçbir bütçede yakalayamıyor' ailesi henüz taranmadı; F0 turu bu kapıdan ÖNCEydi. Kapsam genişletmesi açık iş.",
+      "tur": "F0",
+      "geri_cekildi": "2026-07-25",
+      "commit": "a012cec",
+      "kacan_dosya": 0,
+      "iddia": "'Kendini-boyutlandıran ağ ~200 nöronla 0.95'e ulaşırken sabit kapasite hiçbir bütçede yakalayamıyor' (0.95 vs 0.83 / 0.76)",
+      "dogru_ifade": "Eğitim-bütçesi confound'u: adaptive büyüme döngüsünün her turunda fazladan eğitim geçişi yapıyordu → sentetik arenada 20.100 vs 9.900 gradyan adımı (2.03×), gerçek DVS'de 3.0×. Bütçe eşitlenince fark YOK: fixed_large +0.016 CI [−0.042,+0.070], fixed_prune −0.026 (ikisi de null).",
+      "kaynak": "docs/EVIDENCE.md §C3 (F0) + METODOLOJI_KATALOG §1",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "f0",
+        "bütçe",
+        "confound"
+      ]
+    },
+    {
+      "id": "safa-head-to-head-0171",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "Aynı F0 turu; '+0.171' sayısı depoda yalnız üstü çizili geçiyor. Desen ailesi yazılmadı.",
+      "tur": "F0",
+      "geri_cekildi": "2026-07-25",
+      "commit": "a012cec",
+      "kacan_dosya": 0,
+      "iddia": "'SAFA head-to-head +0.171, p = 0.031'",
+      "dogru_ifade": "Aynı bütçe confound'u. Eşleşmiş 6-tohum yeniden koşum: +0.016 CI [−0.032, +0.076] — dürüst null. Ayakta kalan: ETKİN NÖRON BAŞINA doğruluk, 1.6–1.9×.",
+      "kaynak": "docs/EVIDENCE.md §C3 (F0)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "f0",
+        "bütçe",
+        "confound"
+      ]
+    },
+    {
+      "id": "c1-snn-gerekli",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "F1.3 turu, kapıdan önce. Desen ailesi ('SNN gerekli' / 'spiking is required') yazılmadı.",
+      "tur": "F1.3",
+      "geri_cekildi": "2026-07-25",
+      "commit": "27b5fad",
+      "kacan_dosya": 0,
+      "iddia": "'C1 zamansal görevi SNN'in GEREKLİ olduğunu gösteriyor'",
+      "dogru_ifade": "Saman-adam baseline: düz LİNEER sınıflandırıcı eski görevde 1.000 yapıyor. Görev yeniden tasarlandı (make_temporal_bind); yeni görevde flat_linear 0.271 (şans 0.250) ✓ ama flat_mlp da 1.000 → ayrışan şey 'spiking' değil LİNEER vs NONLİNEER zamansal modeldir.",
+      "kaynak": "docs/EVIDENCE.md §C1 + METODOLOJI_KATALOG §2",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "c1",
+        "flat_linear",
+        "saman-adam"
+      ]
+    },
+    {
+      "id": "shd-0774",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "⚠ '0.774' sayısı depoda HÂLÂ meşru bağlamlarda geçiyor (ssm2 tabanının eski protokoldeki değeri, tarihsel test verisi). Ayırt edici bir desen ancak protokol adıyla birlikte yazılabilir; yanlış-pozitif taraması yapılmadan eklenmedi.",
+      "tur": "F1.2",
+      "geri_cekildi": "2026-07-25",
+      "commit": "8d5f5fb",
+      "kacan_dosya": 0,
+      "iddia": "'SHD'de 0.774'",
+      "dogru_ifade": "Test kümesinde model seçimi (train_shd_gpu'da best = max(best, te)). Temiz protokolde (train'in %10'u validation) 0.756; aynı koşumda eski yol 0.792 verirdi → ölçülen iyimser yanlılık +0.035.",
+      "kaynak": "docs/EVIDENCE.md + METODOLOJI_KATALOG §3",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "f1.2",
+        "0.756",
+        "validation"
+      ]
+    },
+    {
+      "id": "senaryo-a-plato-kurtariyor",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "'Senaryo A' ifadesi depoda yalnız geri-çekme bağlamında geçiyor; desen ailesi yazılmadı.",
+      "tur": "I1",
+      "geri_cekildi": "2026-07-26",
+      "commit": "a23c43d",
+      "kacan_dosya": 0,
+      "iddia": "'Plato kriteri + sinyal onarımı self-sizing'i KURTARIYOR' (Senaryo A, H2)",
+      "dogru_ifade": "Koşumlar-ARASI bütçe farkı: plato az büyüdüğü için adaptive'in bütçesi düşüktü (~44,8k vs ~48,5k) ve fixed_* ona eşitlendiği için onlar da az eğitim aldı. Δ'nın %36'sı baseline'ın DÜŞMESİNDEN geliyordu. Sabit MUTLAK bütçede (N=44.000) +0.017 → −0.064: kayan ~0.08 tamamen bütçe farkıydı.",
+      "kaynak": "docs/EVIDENCE.md §C3 (I1) + METODOLOJI_KATALOG §5",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "i1",
+        "senaryo a",
+        "bütçe"
+      ]
+    },
+    {
+      "id": "i1-adaptive-fixed-prune-altinda",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "'−0.064' depoda tarihsel değer olarak meşru geçiyor (K1a karşılaştırma tabloları). Ayırt edici desen yazılmadı.",
+      "tur": "L3",
+      "geri_cekildi": "2026-07-27",
+      "commit": "ded95b6",
+      "kacan_dosya": 0,
+      "iddia": "'Sabit bütçede adaptive, fixed_prune'un tespit edilebilir şekilde ALTINDA' (I1: Δ = −0.064, CI 0-dışı)",
+      "dogru_ifade": "Aykırı-tohum duyarlılığı + havuz asimetrisi. n=12'de Δ = −0.045 CI [−0.097, +0.005] → manşet geri çekildi. ⚠ Ama 'parite' de DENMEZ: 9/12 tohum negatif ve null'u ayakta tutan iki iyi koşum (tohum 10, 11) bizim lehimize.",
+      "kaynak": "docs/EVIDENCE.md §C3 (L3) + METODOLOJI_KATALOG §6",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "l3",
+        "n=12",
+        "parite denmez"
+      ]
+    },
+    {
+      "id": "o2c-on-kayitli",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "'ön-kayıtlı' kelimesi depoda P2/R2/S2 için DOĞRU kullanılıyor; yalnız O2c bağlamında yasak. Hücre-içi ayırt edici desen gerekiyor, yazılmadı.",
+      "tur": "P3",
+      "geri_cekildi": "2026-07-28",
+      "commit": "7ffc74d",
+      "kacan_dosya": 0,
+      "iddia": "'O2c ÖN-KAYITLI doğrulamadır'",
+      "dogru_ifade": "Doğrulanamayan metodoloji iddiası: hipotezleri taşıyan dosya (run_o2_confirm.sh) sonuçlarla AYNI commit'teydi (f374b68) → hipotezin koşumdan önce sabitlendiği git geçmişinden doğrulanamıyor. Sayılar değişmedi, doğrulama gerçek ve değerli; yanlış olan KELİMEydi. Doğru ifade: 'bağımsız tohumlarda doğrulama'.",
+      "kaynak": "docs/EVIDENCE.md + METODOLOJI_KATALOG §13",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "p3",
+        "f374b68",
+        "bağımsız tohumlarda doğrulama"
+      ]
+    },
+    {
+      "id": "tamamen-yerel",
+      "kategori": "daraltma",
+      "_kategori_gerekcesi": "İddia geri ALINMADI, daraltıldı: 'BPTT yok' doğru kaldı, 'ağırlık taşıma yok' düştü. Ve F1.4 çözümü bedeli 1.42×'e indirdi → savunulabilir bir ifade AYAKTA.",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "'tamamen yerel' / 'fully local' desen ailesi yazılmadı; yanlış-pozitif riski yüksek (yerellik sertifikası testleri aynı kelimeyi kullanıyor).",
+      "tur": "F1.4",
+      "geri_cekildi": "2026-07-25",
+      "commit": "53ad864",
+      "kacan_dosya": 0,
+      "iddia": "'Öğrenme TAMAMEN yereldir'",
+      "dogru_ifade": "e-prop simetrik geri-besleme (B = W_out) kullanır → AĞIRLIK TAŞIMA gerektirir (donanımda global veri yolu). Feedback alignment bedeli 7.08× MSE. Ama sign-symmetric geri-besleme (1 bit/sinaps) yalnız 1.42×, eşleşmiş CI [−0.0001,+0.0234] 0'ı içeriyor → savunulabilir ifade: 'öğrenme readout ağırlıklarının DEĞERİNE değil İŞARETİNE ihtiyaç duyar'. ⚠ Sınır: tek regresyon görevinde ölçüldü.",
+      "kaynak": "docs/EVIDENCE.md 'Dürüst kapsam & sınırlar' + docs/locality_claim.md",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "f1.4",
+        "sign-symmetric",
+        "işaret"
+      ]
+    },
+    {
+      "id": "apoptoz-dogrulugu-artiriyor",
+      "kategori": "daraltma",
+      "_kategori_gerekcesi": "İddia SENTETİK arenada ayakta (+0.090, F1.6); gerçek olay verisinde kör takvim altında tersine dönüyor. Arena koşulu eklendi → daraltma.",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "'0.773 → 0.789' deseni yazılabilir ama sentetik arena bağlamında HÂLÂ doğru — ayırt edici bağlam (arena adı) olmadan yanlış-pozitif üretir.",
+      "tur": "R2",
+      "geri_cekildi": "2026-07-28",
+      "commit": "edc49e2",
+      "kacan_dosya": 0,
+      "iddia": "'Apoptoz doğruluğu ARTIRIYOR (0.773 → 0.789, +0.090)'",
+      "dogru_ifade": "YALNIZ sentetik arenada ve karar veren adaptif takvimde (GROW_PASSES=3). Gerçek olay verisinde kör takvim altında BUDAMAMAK daha iyi: no_prune 0.442 @352 nöron vs act 0.397 @172 (Δ = −0.045). Apoptoz bir PARAMETRE VERİMLİLİĞİ mekanizmasıdır, doğruluk mekanizması değil; aktivite kriteri o bedeli magnitüde göre 3.4× ucuza ödetir.",
+      "kaynak": "docs/EVIDENCE.md §C3 (R2/H3)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "r2",
+        "sentetik arena",
+        "parametre verimliliği"
+      ]
+    },
+    {
+      "id": "ci-p-celiskisi-etiketi",
+      "kategori": "geri_cekme",
+      "kalinti_taramasi": true,
+      "tur": "T5",
+      "geri_cekildi": "2026-07-29",
+      "commit": "T5",
+      "kacan_dosya": 0,
+      "iddia": "R2'nin `act − mag` satırı 'CI ↔ p ÇELİŞKİSİ taşıyor → kesinleştirilemez' diye etiketlenmişti (docs/EVIDENCE.md §C3 R2/H3); aynı çerçeveleme O2c'nin H3 satırlarına ve M2'nin tahsis kalitesi satırına da uygulanmıştı",
+      "dogru_ifade": "Çelişki değil, PROSEDÜR KARIŞIMIydı. CI `paired_bootstrap_diff`'ten gelir ve ORTALAMA fark üzerinde kuruludur; p = 0.0522 ise `wilcoxon_signed_rank`'tan gelir ve SIRALAR üzerinde çalışır (büyüklüğü atar). CI'ın EŞLEŞEN hipotez testi işaret-çevirme permütasyonudur (`stats.sign_flip_permutation`) ve aynı veride p = 0.0376 verir → CI ile ANLAŞIYOR. ⚠ Etiketin kalkması satırı güçlendirmez, doğru yerine oturtur: aynı yön yalnız 9/12, işaret testi null (0.146), etki TUTARLILIKTAN değil BÜYÜKLÜKTEN geliyor → 'n/n tohum aynı yönde' diye SATILAMAZ. ⚠ Ve düzeltme vacuous DEĞİL: I1'in blok-ortalamalı satırı eşleşen testte de çelişiyor (perm p = 0.087 > 0.05) → L3'ün geri çekmesi AYAKTA, artık doğru gerekçeyle.",
+      "kaynak": "docs/EVIDENCE.md §C3 (R2/H3, T5 bloğu) + engineering methodology contract İstatistik sözleşmesi",
+      "baglam_satiri": 3,
+      "yasak_desenler": [
+        "ci ↔ p çelişkisi → kesinleştirilmez",
+        "ci ↔ p çelişkisi → kesinleştirilemez"
+      ],
+      "yasak_regex": [
+        "ci ↔ p[^|]{0,20}çelişki[^|]{0,40}wilcoxon"
+      ],
+      "izinli_baglam": [
+        "t5",
+        "prosedür farkı",
+        "prosedür karışımı",
+        "işaret-çevirme",
+        "perm",
+        "gerçek çelişki",
+        "eşleşen test"
+      ]
+    },
+    {
+      "id": "enerji-14x-yorumu",
+      "kategori": "daraltma",
+      "_kategori_gerekcesi": "ÖLÇÜM sağlam (SynOps × pJ, gerçek spike sayımı); daralan şey YORUMdur — hangi baseline'a karşı. Sayı geri alınmadı, koşulu yazıldı.",
+      "kalinti_taramasi": false,
+      "tarama_yok_gerekcesi": "'14×' depoda kesinlik matrisiyle birlikte meşru geçiyor; niteliksiz kullanımı ayırt eden desen yazılmadı.",
+      "tur": "C2 / F0",
+      "geri_cekildi": "2026-07-25",
+      "commit": "0.3",
+      "kacan_dosya": 0,
+      "iddia": "'NOW-A statik MLP'ye karşı 14× az enerji'",
+      "dogru_ifade": "'~14×' FP32-vs-FP32 varsayımından gelir. Sahadaki int8 ANN'e karşı avantaj KALMAZ (0.7×); tutarlı int8-vs-int8'de geri gelir (21.0×); İSO-ACCURACY'de (h=32) 1.12×'e düşer; ağırlık-bellek trafiği dahil edilince TERSİNE döner (0.53–0.66×). Apoptozun SynOps'u yarıya indirmesi bunlardan bağımsız ve sağlam.",
+      "kaynak": "docs/EVIDENCE.md §C2 (kesinlik matrisi)",
+      "baglam_satiri": 3,
+      "yasak_desenler": [],
+      "yasak_regex": [],
+      "izinli_baglam": [
+        "iso-accuracy",
+        "int8",
+        "kesinlik matrisi"
+      ]
+    }
+  ]
+}
