@@ -1,0 +1,42 @@
+# Satır sonlarını depoda TEK biçimde tut (LF).
+#
+# Neden: Windows'ta bir editör 24 dosyayı sessizce CRLF'e çevirmişti; `git diff`
+# 4079 ekleme / 4079 silme gösteriyordu ama `git diff -w` boştu — yani hiçbir
+# gerçek değişiklik yoktu. Bu churn, gerçek diff'leri okunamaz hale getirir ve
+# code-review'i imkânsızlaştırır. Bir daha olmasın diye normalize ediliyor.
+#
+# Etki: depoda her metin dosyası LF; checkout'ta da LF (Windows dahil).
+# Python, ruff, pytest ve modern Windows editörleri LF ile sorunsuz çalışır.
+
+* text=auto eol=lf
+
+# Kesin metin (auto-algılamaya bırakma)
+*.py    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.cpp   text eol=lf
+*.hpp   text eol=lf
+*.h     text eol=lf
+*.sh    text eol=lf
+*.editorconfig text eol=lf
+
+# Kesin ikili (asla dönüştürme)
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.pdf   binary
+*.pptx  binary
+*.xlsx  binary
+*.npy   binary
+*.npz   binary
+*.h5    binary
+*.hdf5  binary
+*.so    binary
+*.pyd   binary
+*.dll   binary

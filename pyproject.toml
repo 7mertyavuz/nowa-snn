@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nowa-snn"
+version = "0.4.0"
+description = "Dynamic-topology continual-learning Spiking Neural Network research core (NumPy e-prop, ALIF, C++ kernel, and reproducibility gates)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Hasan Mert Yavuz", email = "223323607+7mertyavuz@users.noreply.github.com" },
+]
+keywords = [
+  "spiking-neural-network",
+  "neurogenesis",
+  "continual-learning",
+  "e-prop",
+  "neuromorphic",
+  "open-science",
+  "reproducibility",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.24,<3"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.6"]
+baseline = ["scikit-learn>=1.2,<2"]
+dev = ["pytest>=7,<9", "ruff>=0.6"]
+
+[project.urls]
+Repository = "https://github.com/7mertyavuz/nowa-snn"
+
+[tool.setuptools]
+py-modules = ["core", "eprop", "alif_eprop", "encoder", "merge", "continual", "nowa_env"]
+
+[tool.setuptools.packages.find]
+exclude = ["benchmarks*", "demos*", "tests*", "data*", "figures*", "docs*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-q"

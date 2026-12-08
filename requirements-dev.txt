@@ -1,0 +1,5 @@
+# Geliştirme/test bağımlılıkları (çalışma zamanı için requirements.txt yeterli).
+# Kurulum:  pip install -r requirements.txt -r requirements-dev.txt
+# Çalıştırma: pytest
+pytest>=7,<9
+ruff>=0.6

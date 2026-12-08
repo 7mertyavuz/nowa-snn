@@ -1,0 +1,27 @@
+# NOW-A — pragmatik lint yapılandırması.
+#
+# Bu depo, bilimsel/kompakt bir kod stili kullanır (tek satırda çok ifade,
+# noktalı virgül, uzun satırlar) — bunlar kasıtlı ve okunabilirliği artırıyor.
+# CI, STİL değil GERÇEK HATA arar: tanımsız isimler, sözdizimi, kullanılmayan
+# import, hatalı karşılaştırma. Böylece yeşil CI = "gerçekten bozuk bir şey yok".
+target-version = "py311"
+line-length = 120
+
+[lint]
+# E9  : sözdizimi/girinti hataları
+# F63 : hatalı karşılaştırma (== yerine is, vs.)
+# F7  : yanlış yerde ifade (break/return dışarıda, vs.)
+# F82 : tanımsız isim
+# F401: kullanılmayan import
+# F811: yeniden tanımlama (gölgeleme)
+# F841: atanmış ama hiç kullanılmayan yerel değişken — stil değil KOKU kuralı:
+#       ya ölü kod ya da "yanlış değişkene yazdım" bug'ının izi (merge.py'deki
+#       `psi_prev = psi` ölü ataması böyle yakalandı).
+select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841"]
+
+[lint.per-file-ignores]
+# Deney/teşhis script'lerinde ara sonuçlar bilinçli olarak isimlendirilip
+# bırakılabiliyor (okunabilirlik + hızlı yeniden-etkinleştirme). Gerçek-hata
+# kuralları (E9/F82/...) burada da geçerli; yalnız F841 gevşetildi.
+"benchmarks/**/*.py" = ["F841"]
+"research/**/*.py" = ["F841"]

@@ -1,0 +1,27 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Compiled shared libs
+*.so
+*.pyd
+*.dll
+*.dylib
+*.o
+
+# Data, environments & OS junk
+data/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Raw outputs & logs
+*.log
+*.jsonl

@@ -1,0 +1,10 @@
+# NOW-A çekirdeği yalnız NumPy'a bağlıdır; matplotlib grafikler, scikit-learn ise
+# yalnız harder_task.py baseline'ı (lojistik regresyon) içindir.
+#
+# Test edilen sürümler (2026-07, Python 3.11–3.13): numpy 1.26.4,
+# matplotlib 3.10.9, scikit-learn 1.9.0. NOT: scikit-learn 1.7'de
+# LogisticRegression'ın `multi_class` argümanı kaldırıldı; kod artık onu
+# kullanmıyor, dolayısıyla >=1.2,<2 aralığı çalışır (1.9 dahil doğrulandı).
+numpy>=1.24,<3
+matplotlib>=3.6
+scikit-learn>=1.2,<2
