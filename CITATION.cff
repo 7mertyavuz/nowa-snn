@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use NOW-A in research or methodology benchmarks, please cite it using this metadata."
+title: "nowa-snn: Dynamic-Topology Spiking Neural Networks, E-prop Learning, and Reproducibility Gates"
+type: software
+authors:
+  - family-names: Yavuz
+    given-names: Hasan Mert
+    email: 223323607+7mertyavuz@users.noreply.github.com
+repository-code: "https://github.com/7mertyavuz/nowa-snn"
+license: MIT
+version: "0.4.0"
+keywords:
+  - spiking-neural-network
+  - neurogenesis
+  - continual-learning
+  - e-prop
+  - reproducibility
