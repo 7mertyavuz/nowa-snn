@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: lint + gate scripts (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt ruff pytest
+
+      - name: Compile gate — zero SyntaxError or SyntaxWarning across Python files
+        run: python -W error::SyntaxWarning -m compileall -q benchmarks demos docs tests .
+
+      - name: Lint (ruff — see ruff.toml)
+        run: ruff check .
+
+      - name: Unit tests & honesty gates (pytest)
+        run: python -m pytest tests/ -q
+
+      - name: Env bridge self-test (nowa_env)
+        run: python nowa_env.py
+
+      - name: Backbone self-test (core.py)
+        run: python core.py
+
+      - name: Gradient-identity & locality certificates
+        working-directory: benchmarks
+        env:
+          NOWA_GPU: "0"
+        run: |
+          python tests_equiv.py
+          python test_locality_certificate.py
+          python test_grow_er_isolation.py
+          python test_ssm_bridge.py
+          python test_bptt_gate.py
+
+      - name: Smoke demos (deterministic, seeded)
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python demos/apoptosis_demo.py
+          python demos/homeostasis_demo.py
+          python merge.py
+
+      - name: Track E hardware estimate (Loihi 2 / Akida)
+        working-directory: benchmarks
+        env:
+          NOWA_GPU: "0"
+        run: python hardware_estimate.py
