@@ -64,7 +64,7 @@ This repository embeds **15 documented failure cases** in [`docs/METODOLOJI_KATA
 1. **Preserve, don't erase:** Superseded claims remain documented inline with `~~strikethrough~~` and `[RETRACTED]` / `[NARROWED]` tags ([`tests/test_retraction_residue.py`](tests/test_retraction_residue.py)).
 2. **Canonical count derivation:** Document totals are verified automatically against [`docs/RETRACTIONS.json`](docs/RETRACTIONS.json) and sequential catalog headings ([`tests/test_count_consistency.py`](tests/test_count_consistency.py)).
 3. **Matched per-task budgets:** Adaptive vs. fixed-capacity comparisons enforce matched training budgets ([`tests/test_budget_matching.py`](tests/test_budget_matching.py)).
-4. **Full preprints & evidence ledgers:** See [`BENCHMARKS.md`](BENCHMARKS.md), [`docs/EVIDENCE.md`](docs/EVIDENCE.md), [`docs/PREPRINT_DRAFT.md`](docs/PREPRINT_DRAFT.md), and [`docs/PREPRINT_METODOLOJI.md`](docs/PREPRINT_METODOLOJI.md).
+4. **Full evidence & methodology ledgers:** See [`BENCHMARKS.md`](BENCHMARKS.md), [`docs/EVIDENCE.md`](docs/EVIDENCE.md), and [`docs/METODOLOJI_KATALOG.md`](docs/METODOLOJI_KATALOG.md).
 
 ---
 

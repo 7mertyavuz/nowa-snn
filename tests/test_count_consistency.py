@@ -141,8 +141,6 @@ _ISTISNALAR = {
         "KISMİ: §1–§9 alt kümesi ('Üstteki dokuz vaka §1–§9'da'), toplam değil.",
     ("docs/METODOLOJI_KATALOG.md", "dört vaka"):
         "KISMİ: §10–§13 alt kümesi ('Ek dört vaka'), toplam değil.",
-    ("docs/PREPRINT_METODOLOJI.md", "four cases"):
-        "KISMİ: §2.2 'The four cases a reader should take away' — seçilmiş alt küme.",
     ("CHANGELOG.md", "dokuz vaka"):
         "TARİHSEL: R3 turundaki katalog boyu. CHANGELOG geçmiş kaydıdır, "
         "bugünkü toplamı iddia etmez.",
